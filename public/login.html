@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Chef Control Pro — Autenticação</title>
+    
+    <script src="https://unpkg.com/lucide@latest"></script>
+    
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    
+    <style>
+        :root {
+            --bg-main: #0c0c0e;
+            --bg-card: rgba(24, 24, 28, 0.6);
+            --bg-input: #1f1f23;
+            --accent: #f59e0b;
+            --accent-glow: rgba(245, 158, 11, 0.3);
+            --text-main: #f4f4f5;
+            --text-muted: #a1a1aa;
+            --border: rgba(39, 39, 42, 0.7);
+            --danger: #ef4444;
+            --danger-bg: rgba(239, 68, 68, 0.1);
+        }
+
+        body {
+            background-color: var(--bg-main);
+            background-image: radial-gradient(at 50% 50%, rgba(245, 158, 11, 0.04) 0px, transparent 50%);
+            color: var(--text-main);
+            font-family: 'Inter', sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+            overflow: hidden;
+            letter-spacing: -0.2px;
+        }
+
+        /* CARD DE LOGIN GLASSMORPHISM */
+        .box {
+            background: var(--bg-card);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid var(--border);
+            padding: 48px 40px;
+            border-radius: 20px;
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.4);
+            width: 360px;
+            box-sizing: border-box;
+            animation: cardFadeIn 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        @keyframes cardFadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* HEADER DO LOGIN */
+        .login-header {
+            text-align: center;
+            margin-bottom: 36px;
+        }
+
+        .icon-wrapper {
+            background: rgba(245, 158, 11, 0.1);
+            color: var(--accent);
+            width: 54px;
+            height: 54px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 20px auto;
+            border: 1px solid rgba(245, 158, 11, 0.2);
+            filter: drop-shadow(0 0 8px var(--accent-glow));
+        }
+
+        .login-header h2 {
+            font-size: 24px;
+            font-weight: 700;
+            margin: 0 0 8px 0;
+            background: linear-gradient(135deg, #fff 0%, #a1a1aa 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .login-header p {
+            margin: 0;
+            font-size: 14px;
+            color: var(--text-muted);
+        }
+
+        /* INPUTS COM DESIGN CORPORATIVO */
+        .input-container {
+            position: relative;
+            margin-bottom: 20px;
+        }
+
+        /* CORREÇÃO DEFINITIVA: Alinhamento vertical dos ícones dispersos */
+        .input-container i.input-icon {
+            position: absolute;
+            left: 16px;
+            top: 50%; /* Centraliza o ponto de partida na metade da altura */
+            transform: translateY(-50%); /* Puxa o ícone de volta metade da sua própria altura, alinhando perfeitamente */
+            color: var(--text-muted);
+            width: 18px;
+            height: 18px;
+            transition: color 0.2s ease;
+            pointer-events: none;
+        }
+
+        input {
+            width: 100%;
+            padding: 16px 16px 16px 52px;
+            background-color: var(--bg-input);
+            border: 1px solid var(--border);
+            color: var(--text-main);
+            border-radius: 10px;
+            box-sizing: border-box;
+            font-size: 14px;
+            font-family: inherit;
+            transition: all 0.2s ease;
+        }
+
+        input#password {
+            padding-right: 52px;
+        }
+
+        input:focus {
+            outline: none;
+            border-color: var(--accent);
+            box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.15);
+            background-color: #242429;
+        }
+
+        input:focus + i.input-icon {
+            color: var(--accent);
+        }
+
+        /* BOTÃO INTERATIVO MOSTRAR SENHA */
+        .toggle-password {
+            position: absolute;
+            right: 16px;
+            top: 50%; /* Alinhamento vertical centralizado */
+            transform: translateY(-50%);
+            color: var(--text-muted);
+            cursor: pointer;
+            width: 18px;
+            height: 18px;
+            background: transparent;
+            border: none;
+            padding: 0;
+            display: flex;
+            align-items: center;
+        }
+
+        .toggle-password:hover {
+            color: var(--text-main);
+        }
+
+        /* BOTÃO SUBMIT PREMIUM */
+        .submit-btn {
+            width: 100%;
+            padding: 16px;
+            background-color: var(--accent);
+            border: none;
+            font-weight: 600;
+            font-size: 14px;
+            border-radius: 10px;
+            cursor: pointer;
+            color: #000000;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+            margin-top: 28px;
+        }
+
+        .submit-btn:hover {
+            background-color: #f59e0b;
+            box-shadow: 0 0 25px rgba(245, 158, 11, 0.4);
+            transform: translateY(-1px);
+        }
+
+        /* BANNER DE NOTIFICAÇÃO DE ERRO */
+        .error-banner {
+            background-color: var(--danger-bg);
+            border: 1px solid rgba(239, 68, 68, 0.2);
+            color: var(--danger);
+            padding: 14px;
+            border-radius: 8px;
+            font-size: 13px;
+            font-weight: 500;
+            margin-top: 20px;
+            display: none;
+            align-items: center;
+            gap: 12px;
+            animation: shake 0.4s ease-in-out;
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-4px); }
+            75% { transform: translateX(4px); }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="box">
+        <div class="login-header">
+            <div class="icon-wrapper">
+                <i data-lucide="chef-hat" style="width: 26px; height: 26px;"></i>
+            </div>
+            <h2>Chef Control Pro</h2>
+            <p>Insira as credenciais operacionais</p>
+        </div>
+
+        <form id="formLogin">
+            <div class="input-container">
+                <i data-lucide="mail" class="input-icon"></i>
+                <input type="email" id="email" placeholder="nome@empresa.com" required value="bruno@email.com">
+            </div>
+            
+            <div class="input-container">
+                <i data-lucide="lock" class="input-icon"></i>
+                <input type="password" id="password" placeholder="Sua senha" required value="123">
+                <button type="button" class="toggle-password" onclick="togglePasswordVisibility()">
+                    <i data-lucide="eye" id="eyeIcon" style="width: 18px; height: 18px;"></i>
+                </button>
+            </div>
+            
+            <button type="submit" class="submit-btn">
+                <span>Aceder ao Painel</span>
+                <i data-lucide="arrow-right" style="width: 16px; height: 16px;"></i>
+            </button>
+        </form>
+
+        <div id="errorBanner" class="error-banner">
+            <i data-lucide="alert-circle" style="width: 16px; height: 16px; flex-shrink: 0;"></i>
+            <span id="errorMsg"></span>
+        </div>
+    </div>
+
+    <script>
+        // Inicialização de ícones Lucide
+        lucide.createIcons();
+
+        // Alternador dinâmico de visibilidade de senha
+        function togglePasswordVisibility() {
+            const passwordInput = document.getElementById('password');
+            const eyeIcon = document.getElementById('eyeIcon');
+            
+            if (passwordInput.type === 'password') {
+                passwordInput.type = 'text';
+                eyeIcon.setAttribute('data-lucide', 'eye-off');
+            } else {
+                passwordInput.type = 'password';
+                eyeIcon.setAttribute('data-lucide', 'eye');
+            }
+            lucide.createIcons(); // Atualiza o ícone de forma síncrona
+        }
+
+        // Submissão assíncrona do formulário
+        document.getElementById('formLogin').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const email = document.getElementById('email').value;
+            const password = document.getElementById('password').value;
+            const banner = document.getElementById('errorBanner');
+            const msgSpan = document.getElementById('errorMsg');
+
+            banner.style.display = 'none';
+
+            try {
+                const res = await fetch('/api/auth/login', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ email, password })
+                });
+
+                const data = await res.json();
+                
+                if (res.ok) {
+                    localStorage.setItem('token', data.token);
+                    localStorage.setItem('user', JSON.stringify(data.user));
+                    window.location.href = '/dashboard';
+                } else {
+                    msgSpan.textContent = data.error || 'Credenciais inválidas.';
+                    banner.style.display = 'flex';
+                }
+            } catch (err) {
+                msgSpan.textContent = 'Falha de comunicação com o servidor.';
+                banner.style.display = 'flex';
+            }
+        });
+    </script>
+</body>
+</html>
